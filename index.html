@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>划痕全息 · 50 组图形</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f2f3ef;
+      --text: #151e1c;
+      --muted: #505c57;
+      --line: #d2dad3;
+      --accent: #1b584a;
+      --light: #d8f3e6;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background: var(--paper);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible { outline: 2px solid #458a72; outline-offset: 4px; }
+    main { width: min(1140px, calc(100% - 64px)); margin: 0 auto; padding: clamp(28px, 7vh, 72px) 0 40px; }
+    header { margin-bottom: 25px; }
+    .header-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    h1 { margin: 0 0 8px; font-size: clamp(31px, 5vw, 51px); font-weight: 620; letter-spacing: -.045em; }
+    header p { margin: 0; color: var(--muted); line-height: 1.6; }
+    .question-picker { display: flex; align-items: center; gap: 4px; }
+    .question-step, .question-picker select {
+      height: 40px;
+      border: 1px solid #bdc8c0;
+      border-radius: 7px;
+      color: var(--text);
+      background: transparent;
+      font: inherit;
+    }
+    .question-step { width: 40px; padding: 0; font-size: 22px; cursor: pointer; }
+    .question-step:enabled:hover { background: #e3e9e3; }
+    .question-step:disabled { opacity: .42; cursor: default; }
+    .question-picker select { width: 82px; padding-left: 7px; font-size: 13px; cursor: pointer; }
+    .question-picker select:focus-visible { outline: 2px solid #458a72; outline-offset: 3px; }
+    .simulator { display: grid; grid-template-columns: minmax(0, 1fr) 292px; gap: 28px; }
+    .stage {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      place-items: center;
+      width: 100%;
+      min-height: 420px;
+      aspect-ratio: 1.48;
+      padding: 0;
+      overflow: hidden;
+      border: 1px solid #283235;
+      border-radius: 18px;
+      background: radial-gradient(ellipse at 51% 42%, #2b3839 0, #182325 52%, #10191b 100%);
+      perspective: 830px;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+    .stage[data-dragging] { cursor: grabbing; }
+    .stage::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      content: "";
+      background-image:
+        linear-gradient(#bccfcb13 1px, transparent 1px),
+        linear-gradient(90deg, #bccfcb13 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: radial-gradient(ellipse, black, transparent 75%);
+    }
+    .stage-tag {
+      position: absolute;
+      z-index: 1;
+      top: 18px;
+      left: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #c5d5d1;
+      font-size: 12px;
+    }
+    .stage-tag::before {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #b7e0cb;
+      box-shadow: 0 0 8px #b7e0cb66;
+      content: "";
+    }
+    .board {
+      display: block;
+      width: min(71%, 500px);
+      aspect-ratio: 330 / 283;
+      border: 1px solid #68777a;
+      border-radius: 7px;
+      background: #131b21;
+      box-shadow: 0 3px 0 #465451, 0 7px 0 #182220, 0 25px 62px #04090bd1;
+      pointer-events: none;
+    }
+    canvas { display: block; width: 100%; height: 100%; border-radius: inherit; }
+    .controls { align-self: center; padding: 4px 0 4px 26px; border-left: 1px solid var(--line); }
+    .control-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 24px; }
+    h2 { margin: 0; font-size: 17px; font-weight: 650; }
+    .status { margin: 0; color: var(--muted); font-size: 13px; white-space: nowrap; }
+    .status[data-visible="true"] { color: var(--accent); }
+    .axis { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 5px 14px; margin-bottom: 14px; }
+    .axis label { font-size: 14px; }
+    output { color: var(--muted); font: 14px/1.4 ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; height: 32px; grid-column: 1 / -1; margin: 0; accent-color: var(--accent); cursor: ew-resize; }
+    .actions { display: flex; gap: 8px; margin-top: 22px; }
+    .action { min-height: 43px; padding: 8px 14px; border: 1px solid #bdc8c0; border-radius: 7px; background: transparent; cursor: pointer; }
+    .action:hover { background: #e3e9e3; }
+    .primary { flex: 1; border-color: var(--accent); background: var(--accent); color: #fff; }
+    .primary:hover { background: #246958; }
+    .input-note { margin: 15px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .answer { margin-top: 17px; padding-top: 13px; border-top: 1px solid var(--line); }
+    .answer h3 { margin: 0 0 5px; font-size: 16px; font-weight: 650; }
+    .answer p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .pattern-source { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .overview {
+      --tile-height: clamp(39px, (100svh - 174px) / 10, 77px);
+      width: min(1160px, calc(100% - 44px));
+      padding: 14px 0;
+    }
+    .overview-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 3px 14px;
+      margin-bottom: 11px;
+    }
+    .overview-header h1 { margin: 0; font-size: clamp(23px, 3.3vw, 32px); line-height: 1.18; }
+    .overview-header p { font-size: 13px; }
+    .overview-section + .overview-section { margin-top: 12px; }
+    .overview-heading {
+      display: flex;
+      gap: 9px;
+      align-items: baseline;
+      margin-bottom: 5px;
+    }
+    .overview-heading h2 { font-size: 15px; line-height: 20px; }
+    .overview-count { color: var(--muted); font-size: 12px; }
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .overview-tile {
+      position: relative;
+      min-width: 0;
+      height: var(--tile-height);
+      overflow: hidden;
+      padding: 0;
+      border: 1px solid #d4ddd4;
+      border-radius: 5px;
+      background: #fcfdf9;
+      cursor: pointer;
+    }
+    .overview-tile[data-kind="scratch"] {
+      border-color: #3e4b50;
+      background: #142026;
+      perspective: 285px;
+      touch-action: pan-y;
+      cursor: grab;
+    }
+    .overview-tile[data-dragging] { cursor: grabbing; }
+    .overview-tile:hover { border-color: #588675; }
+    .overview-tile[aria-pressed="true"] {
+      z-index: 1;
+      outline: 2px solid #58a789;
+      outline-offset: -2px;
+    }
+    .overview-tile:focus-visible { z-index: 2; outline-offset: 0; }
+    .overview-tile canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+    .tile-number {
+      position: absolute;
+      top: 3px;
+      left: 4px;
+      z-index: 1;
+      padding: 1px 2px;
+      border-radius: 2px;
+      font: 11px/1 ui-monospace, monospace;
+      color: #45564e;
+      background: #fcfdf9;
+    }
+    .overview-tile[data-kind="scratch"] .tile-number { color: #d3e4e1; background: #1d2b30; }
+    .overview-tile[aria-pressed="true"] .tile-number { color: #fff; background: var(--accent); }
+    body:has(.inspection[open]) { overflow: hidden; }
+    .inspection {
+      width: min(722px, calc(100% - 24px));
+      max-width: none;
+      max-height: calc(100svh - 24px);
+      overflow: auto;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      color: var(--text);
+      background: var(--paper);
+      box-shadow: 0 22px 80px #10201c4a;
+    }
+    .inspection::backdrop { background: #111b1ad0; }
+    .inspection.with-optics { width: min(1160px, calc(100% - 24px)); }
+    .inspection-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 11px;
+    }
+    .inspection-header h2 { font-size: 20px; }
+    .inspection .action { min-height: 37px; padding: 6px 10px; font-size: 13px; }
+    .inspection .action[aria-expanded="true"] { border-color: #396959; background: #e3ede7; color: var(--accent); }
+    .inspection .stage { min-height: 0; aspect-ratio: 1.52; }
+    .inspection .board { width: 64%; }
+    .inspection .stage .board canvas { pointer-events: none; }
+    .inspection .actions { flex-wrap: wrap; gap: 6px; margin: 9px 0 0; }
+    .inspection .primary { flex: 0 0 auto; }
+    .with-optics .inspection-layout { display: grid; grid-template-columns: minmax(0, 1.17fr) minmax(0, 1fr); gap: 14px; }
+    .inspection-layout > * { min-width: 0; }
+    .optics-heading { margin: 0 0 7px; font-size: 15px; font-weight: 650; }
+    .optics-scene {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 840 / 550;
+      display: block;
+      border: 1px solid #3b4b50;
+      border-radius: 9px;
+      background: #151f25;
+    }
+    .vision-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin-top: 8px; }
+    .vision-controls .axis { gap: 2px 4px; margin: 0; }
+    .vision-controls label, .vision-controls output { font-size: 12px; }
+    .vision-controls input { height: 23px; }
+    .optics-coordinates { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+    .optics-coordinates span { display: inline-block; margin-right: 7px; }
+    @media (max-width: 700px) {
+      .inspection { padding: 11px; }
+      .with-optics .inspection-layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 679px) {
+      .overview { --tile-height: clamp(44px, 13vw, 71px); width: calc(100% - 22px); }
+      .overview-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+    @media (max-width: 820px) {
+      main { width: min(640px, calc(100% - 32px)); padding: 24px 0; }
+      header { margin-bottom: 16px; }
+      .simulator { grid-template-columns: 1fr; gap: 18px; }
+      .stage { min-height: 0; aspect-ratio: 1.32; }
+      .stage-tag { top: 12px; left: 14px; }
+      .controls { padding: 16px 0 0; border: 0; border-top: 1px solid var(--line); }
+      .control-heading { margin-bottom: 13px; }
+      .axes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+      .axis { margin-bottom: 8px; }
+      .actions { margin-top: 14px; }
+    }
+    @media (max-width: 400px) {
+      h1 { font-size: 28px; }
+      .question-step { width: 37px; }
+      .question-picker select { width: 74px; }
+    }
+    @media (pointer: coarse) {
+      input[type="range"], .action, .question-step, .question-picker select { min-height: 44px; }
+      .input-note { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="overview" id="overview">
+    <header class="overview-header">
+      <h1>划痕全息</h1>
+      <p>拖动划痕板显影，双击放大。单击可对照编号。</p>
+    </header>
+    <section class="overview-section" aria-labelledby="scratch-heading">
+      <div class="overview-heading">
+        <h2 id="scratch-heading">划痕图</h2>
+        <span class="overview-count">50 片</span>
+      </div>
+      <div class="overview-grid" id="scratch-gallery"></div>
+    </section>
+    <section class="overview-section" aria-labelledby="target-heading">
+      <div class="overview-heading">
+        <h2 id="target-heading">目标图</h2>
+        <span class="overview-count">50 张</span>
+      </div>
+      <div class="overview-grid" id="target-gallery"></div>
+    </section>
+  </main>
+
+  <dialog class="inspection" id="inspection" aria-labelledby="inspection-title">
+    <header class="inspection-header">
+      <h2 id="inspection-title">划痕板</h2>
+      <button type="button" class="action" id="inspection-close" aria-label="关闭放大" autofocus>关闭</button>
+    </header>
+    <div class="inspection-layout">
+      <div>
+        <button type="button" class="stage" id="enlarged-stage" aria-label="拖动放大划痕板">
+          <span class="stage-tag" aria-hidden="true">观察者视角</span>
+          <span class="board" id="enlarged-board">
+            <canvas id="enlarged-plate" width="990" height="849" role="img" aria-label="放大的黑色亚克力划痕板"></canvas>
+          </span>
+        </button>
+        <div class="actions">
+          <button type="button" class="action primary" id="toggle-optical-scene" aria-controls="optical-panel" aria-expanded="false">光路视角</button>
+          <button type="button" class="action" id="inspection-reveal">看显影</button>
+          <button type="button" class="action" id="inspection-reset">复位</button>
+        </div>
+      </div>
+      <section id="optical-panel" aria-labelledby="optics-heading" hidden>
+        <h3 class="optics-heading" id="optics-heading">灯光、板面与观察者</h3>
+        <canvas class="optics-scene" id="optical-scene" width="840" height="550" role="img" aria-label="固定灯光和观察者的位置，以及随操作转动的划痕板"></canvas>
+        <div class="vision-controls">
+          <div class="axis">
+            <label for="scene-azimuth">绕转视角</label>
+            <output id="scene-azimuth-value" for="scene-azimuth"></output>
+            <input type="range" id="scene-azimuth" min="-180" max="180" value="52">
+          </div>
+          <div class="axis">
+            <label for="scene-elevation">俯仰视角</label>
+            <output id="scene-elevation-value" for="scene-elevation"></output>
+            <input type="range" id="scene-elevation" min="-40" max="80" value="26">
+          </div>
+        </div>
+        <p class="optics-coordinates" id="optics-coordinates"></p>
+      </section>
+    </div>
+  </dialog>
+
+  <main id="single-simulator" hidden>
+    <header>
+      <div class="header-top">
+        <h1>划痕全息</h1>
+        <nav class="question-picker" aria-label="题目导航">
+          <button type="button" class="question-step" id="question-prev" aria-label="上一题">‹</button>
+          <select id="question-select" aria-label="选择题目"></select>
+          <button type="button" class="question-step" id="question-next" aria-label="下一题">›</button>
+        </nav>
+      </div>
+      <p>拖动黑色亚克力板找反光，观察划痕上的亮点拼出什么图案。</p>
+    </header>
+
+    <div class="simulator">
+      <button type="button" class="stage" id="stage" aria-label="转动划痕板" aria-describedby="input-note">
+        <span class="stage-tag" aria-hidden="true">光源固定</span>
+        <span class="board" id="board">
+          <canvas width="990" height="849" id="plate" role="img" aria-label="黑色亚克力划痕板">打开支持 Canvas 的浏览器可观察划痕板。</canvas>
+        </span>
+      </button>
+
+      <section class="controls" aria-labelledby="control-title">
+        <div class="control-heading">
+          <h2 id="control-title">观察角度</h2>
+          <p class="status" id="view-status" role="status"></p>
+        </div>
+        <div class="axes">
+          <div class="axis">
+            <label for="yaw">左右转动</label>
+            <output id="yaw-value" for="yaw"></output>
+            <input type="range" id="yaw" min="-46" max="46" step="1" value="-33">
+          </div>
+          <div class="axis">
+            <label for="pitch">前后倾斜</label>
+            <output id="pitch-value" for="pitch"></output>
+            <input type="range" id="pitch" min="-34" max="34" step="1" value="-4">
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="action primary" id="reveal">看显影</button>
+          <button type="button" class="action" id="reset">复位</button>
+        </div>
+        <p class="input-note" id="input-note">也可以选中板面后用方向键微调。</p>
+        <div class="answer" id="answer" aria-live="polite" hidden>
+          <h3 id="answer-name"></h3>
+          <p id="answer-features"></p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <svg class="pattern-source" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <path id="question-outline"/>
+  </svg>
+  <script type="application/json" id="question-bank">
+[
+  {"name":"鳐鱼","outline":"M147 82 C151 72 156 68 165 68 C174 68 180 72 184 82 C210 87 226 100 269 92 C264 108 252 121 237 130 L222 123 L225 137 C211 144 201 144 185 140 C180 146 173 151 165 151 C156 151 149 146 144 140 C123 145 105 141 86 130 C73 121 62 109 57 92 C94 101 116 86 147 82Z M165 151 C166 163 180 165 193 171 C211 179 214 190 201 200 C197 204 192 206 187 207","features":"双翼展开，右侧翼缘有缺口，细尾向右回勾。"},
+  {"name":"海马","outline":"M 108 35 C 108 21 114 13 129 12 L 126 23 L 139 21 L 135 31 C 148 37 157 50 156 64 C 156 73 152 79 151 86 C 163 83 175 85 182 92 C 175 101 164 104 151 100 C 151 124 176 137 162 151 C 147 167 117 157 116 143 C 115 130 131 124 140 132 C 147 139 139 146 133 141 C 133 150 146 149 151 143 C 157 135 141 128 132 119 C 116 104 113 85 119 68 C 122 61 130 53 125 47 C 120 50 114 52 107 53 L 86 66 C 81 67 77 59 79 54 L 101 39 Z M 112 36 C 112 32 119 32 119 36 C 119 41 112 41 112 36 Z M 121 80 Q 131 86 148 84 M 120 94 Q 130 100 148 98 M 127 109 Q 138 113 151 110","features":"细长管状吻、直立弯颈、盘卷尾巴"},
+  {"name":"水母","outline":"M 42 70 C 43 41 74 20 120 19 C 166 19 197 41 198 69 C 194 82 178 84 168 77 C 159 87 144 90 132 81 C 121 91 103 90 93 81 C 79 88 67 85 62 77 C 52 79 45 77 42 70 Z M 52 66 C 86 53 153 53 188 65 M 71 82 C 82 99 57 108 65 124 C 72 137 61 141 62 152 M 91 85 C 81 105 101 111 94 129 C 87 144 88 149 94 155 M 111 88 C 125 109 99 112 114 131 C 125 144 112 154 117 158 M 134 84 C 126 100 148 110 138 124 C 127 138 153 145 145 157 M 155 84 C 174 98 150 110 163 126 C 172 137 161 145 170 153 M 177 82 C 172 99 190 103 179 117 C 172 125 183 130 185 140","features":"半球伞盖、波浪形伞缘、下垂细触手"},
+  {"name":"章鱼","outline":"M 87 70 C 76 46 90 18 119 16 C 147 14 164 37 158 63 Q 156 75 150 83 C 174 86 181 65 196 65 C 210 65 218 76 211 87 C 206 76 196 75 190 84 C 182 96 175 104 161 103 C 175 119 200 97 214 110 C 220 116 221 123 216 128 C 214 112 197 121 184 124 Q 167 129 149 116 C 157 133 181 123 187 139 C 191 149 185 156 177 157 C 182 149 177 143 168 144 C 150 147 137 134 133 121 C 131 135 149 146 143 157 Q 136 166 127 161 C 134 153 125 149 120 141 Q 111 134 113 122 C 101 127 110 149 99 156 Q 88 164 81 157 C 96 156 91 140 96 125 C 83 127 78 151 63 151 Q 51 152 47 140 C 56 146 62 140 66 133 Q 73 122 82 116 C 62 122 55 130 42 124 Q 27 120 26 105 C 40 118 52 110 61 103 Q 75 92 89 98 C 77 88 60 98 49 90 Q 38 82 41 72 C 47 80 57 82 67 78 Q 76 74 87 79 Z M 99 68 Q 104 63 111 68 M 130 68 Q 136 63 143 68","features":"圆鼓头部、从头下散开的八条卷腕"},
+  {"name":"鲸尾","outline":"M 110 149 C 109 129 106 111 98 98 C 90 85 69 83 53 81 C 34 78 19 63 15 31 C 42 51 70 45 92 52 C 106 56 115 63 121 73 C 128 63 137 56 151 52 C 174 45 201 51 226 29 C 225 53 212 75 191 80 C 172 85 150 88 141 101 C 133 114 132 132 131 149 Q 121 155 110 149 Z M 25 45 C 54 65 83 56 102 74 M 216 44 C 186 63 157 56 140 75","features":"横展的两片尾叶、中央深缺口、下连粗尾柄"},
+  {"name":"海龟","outline":"M 74 72 C 60 66 54 60 44 59 C 27 62 13 54 15 45 C 16 33 35 28 48 34 C 56 37 62 46 72 48 C 88 32 119 26 149 33 Q 168 36 181 47 C 195 11 220 22 226 31 C 212 40 204 49 196 65 Q 207 77 209 88 L 226 103 L 205 103 C 204 115 200 119 194 124 Q 212 142 199 151 C 187 155 177 143 169 135 Q 134 150 102 130 C 88 135 84 155 60 160 C 45 163 41 151 53 139 Q 65 124 67 108 Q 60 91 74 72 Z M 73 73 C 99 37 157 32 187 61 C 211 85 197 116 169 130 C 125 154 70 120 68 96 Q 66 84 73 73 Z M 117 63 L 144 54 L 168 72 L 166 101 L 140 115 L 115 102 L 111 80 Z M 117 63 L 101 51 M 144 54 L 148 43 M 168 72 L 187 63 M 166 101 L 187 113 M 140 115 L 145 132 M 115 102 L 93 116 M 111 80 L 74 79 M 28 44 Q 34 40 40 44","features":"龟壳上的多边形甲片、四肢呈鳍状、头伸出壳缘"},
+  {"name":"鲨鱼","outline":"M 16 90 C 24 76 55 66 87 60 C 99 46 103 28 117 17 Q 120 42 131 59 C 155 62 175 71 188 77 C 200 66 209 48 222 32 C 223 53 218 67 214 82 C 225 93 224 114 221 130 C 209 114 201 106 187 98 C 170 103 151 107 133 107 L 113 140 Q 109 122 110 109 C 81 110 57 107 35 102 Q 15 98 16 90 Z M 32 97 Q 57 87 73 93 M 53 79 C 53 75 59 75 59 79 C 59 83 53 83 53 79 Z M 81 76 Q 77 88 81 96 M 89 75 Q 85 88 89 95 M 97 74 Q 94 88 98 94","features":"高三角背鳍、斜列鳃裂、上叶更长的尾鳍"},
+  {"name":"飞鱼","outline":"M 18 84 C 27 75 41 70 63 67 C 86 46 113 25 149 15 C 147 34 134 54 120 70 C 143 72 162 79 180 80 C 198 73 211 62 223 49 L 216 86 L 229 126 C 211 117 198 104 179 97 C 162 104 141 106 125 106 C 116 126 100 138 82 150 L 95 106 C 67 108 37 102 22 96 Q 14 92 18 84 Z M 62 75 C 92 66 117 45 142 25 M 68 78 C 90 74 104 69 117 61 M 56 92 Q 75 98 96 96 M 97 105 L 117 109 M 39 83 C 39 79 45 79 45 83 C 45 87 39 87 39 83 Z","features":"翼状大胸鳍上下展开、细长身躯、深叉尾鳍"},
+  {"name":"小丑鱼","outline":"M 19 85 C 18 63 39 49 56 45 C 64 30 77 23 92 26 L 99 32 L 106 29 L 113 36 L 120 35 L 128 42 C 144 49 153 58 169 66 C 183 68 190 59 207 53 C 218 48 226 61 224 83 C 226 104 214 120 203 114 C 188 106 180 97 168 100 C 155 102 144 114 128 118 C 119 132 104 142 94 135 L 90 126 C 83 133 77 139 69 136 L 65 126 C 45 124 23 114 19 95 Q 31 94 34 89 Q 28 84 19 85 Z M 53 46 C 48 67 50 98 62 124 M 65 41 C 60 68 65 102 74 126 M 105 32 C 95 54 94 71 101 85 C 106 96 101 113 95 128 M 118 37 C 108 61 109 74 115 86 C 121 98 116 112 111 132 M 163 64 C 154 76 154 91 161 101 M 176 67 C 170 77 170 91 174 100 M 32 73 C 32 68 41 68 41 73 C 41 79 32 79 32 73 Z M 78 79 Q 92 83 94 97 Q 85 100 78 89","features":"短圆鱼身、三道竖向环带、扇形尾鳍"},
+  {"name":"翻车鱼","outline":"M 33 83 C 35 55 55 39 85 35 C 107 33 128 40 150 56 C 158 33 172 15 193 10 C 184 32 185 51 179 68 Q 194 73 202 67 C 215 78 214 102 203 113 Q 190 104 179 108 C 182 130 181 148 191 160 C 169 153 155 137 150 117 C 124 134 95 141 69 128 C 47 117 37 103 33 90 Q 28 86 33 83 Z M 37 86 L 47 88 M 51 71 C 51 66 59 66 59 71 C 59 76 51 76 51 71 Z M 92 81 C 107 79 126 87 135 98 C 119 103 103 96 92 81 Z M 197 73 Q 204 87 198 105","features":"高而扁的圆身、上下伸长双鳍、短而宽的尾缘"},
+  {"name":"旗鱼","outline":"M 13 92 L 60 76 C 66 70 72 67 83 65 C 84 46 90 20 110 13 C 134 24 155 44 168 71 Q 176 77 187 77 C 200 64 210 50 221 34 C 221 53 217 68 209 85 C 215 100 213 117 211 131 C 201 115 194 107 185 97 C 157 103 139 108 122 108 C 114 116 108 127 101 135 Q 98 122 102 109 C 88 107 74 103 64 91 L 13 94 Z M 84 65 C 116 59 143 63 168 71 M 101 64 Q 102 40 110 17 M 119 63 Q 119 40 120 23 M 136 64 Q 133 47 133 33 M 150 67 Q 149 51 145 43 M 74 77 C 74 73 80 73 80 77 C 80 81 74 81 74 77 Z","features":"细长剑状上颌、高耸帆状背鳍、新月形尾鳍"},
+  {"name":"蝴蝶鱼","outline":"M 22 89 L 42 77 C 49 55 64 42 82 34 L 89 18 L 97 30 L 108 18 L 116 30 L 125 22 L 131 33 L 141 29 L 148 40 C 164 49 173 63 177 74 Q 190 77 211 63 C 223 71 225 98 211 110 Q 190 98 177 101 C 166 121 145 137 118 140 L 109 149 L 104 139 L 93 145 L 89 136 L 78 139 L 76 131 Q 52 122 42 101 L 22 93 Z M 62 48 Q 69 62 64 81 Q 60 103 64 121 M 75 40 Q 82 60 76 83 Q 70 105 76 131 M 61 76 C 61 71 68 71 68 76 C 68 81 61 81 61 76 Z M 148 63 C 162 59 166 77 154 81 C 141 86 138 66 148 63 Z M 117 83 Q 135 85 140 100 Q 127 102 117 83","features":"小尖嘴、穿过眼部的竖带、背侧圆斑"},
+  {"name":"河豚","outline":"M 28 81 Q 17 73 27 66 Q 34 62 44 67 L 48 51 L 58 52 L 61 37 L 74 42 L 80 26 L 94 34 L 104 19 L 115 31 L 128 20 L 136 34 L 151 26 L 156 40 L 171 37 L 173 50 L 187 51 L 187 65 Q 197 70 199 77 Q 215 72 222 66 Q 230 82 225 101 Q 216 101 201 94 L 191 109 L 196 120 L 183 122 L 181 136 L 167 134 L 160 146 L 147 142 L 137 153 L 126 147 L 115 156 L 102 147 L 90 153 L 82 143 L 67 145 L 62 132 L 47 130 L 48 117 L 35 112 L 39 100 Q 31 95 29 88 Q 19 89 22 83 Q 23 81 28 81 Z M 46 69 C 46 63 54 63 54 69 C 54 75 46 75 46 69 Z M 137 78 Q 153 74 161 85 Q 156 95 139 92 M 69 110 Q 106 136 162 115","features":"近圆球形腹部、连续短刺、细尾柄连小尾鳍"},
+  {"name":"鮟鱇鱼","outline":"M 37 51 C 50 39 62 42 74 46 C 73 31 69 17 54 18 C 46 18 42 22 40 28 C 36 34 25 34 22 27 C 18 19 28 12 35 16 C 52 4 81 10 87 31 L 93 46 Q 113 39 128 46 L 137 34 L 143 44 L 151 42 L 161 56 C 170 65 176 71 186 73 Q 207 59 222 55 C 230 69 229 102 218 113 Q 200 102 186 96 C 173 108 159 109 146 114 L 139 127 L 131 121 L 121 135 L 112 129 C 93 148 53 152 36 139 C 23 130 24 115 33 110 Q 62 117 81 99 C 68 78 52 72 30 74 C 23 68 28 55 37 51 Z M 37 76 L 41 89 L 49 79 M 52 80 L 57 95 L 64 87 M 66 88 L 71 100 L 76 95 M 40 111 L 49 98 L 57 109 M 60 108 L 64 99 L 70 104 M 49 59 C 49 54 57 54 57 59 C 57 64 49 64 49 59 Z M 112 83 Q 127 77 145 87 Q 132 102 115 103 Z","features":"头顶弯杆和饵球、上翘大嘴、张口露尖牙"},
+  {"name":"鳗鱼","outline":"M 15 90 C 15 78 26 69 40 70 C 66 72 68 110 93 115 C 118 120 121 45 146 33 C 171 23 190 46 198 71 C 204 91 210 107 229 111 C 213 127 192 106 182 87 C 169 61 160 52 151 63 C 136 82 136 137 104 143 C 75 149 60 120 45 105 C 35 107 24 106 18 101 Q 13 97 15 90 Z M 18 96 Q 28 100 37 95 M 27 83 C 27 79 33 79 33 83 C 33 87 27 87 27 83 Z M 49 86 Q 57 98 56 113 Q 44 107 43 98 M 70 117 C 85 139 105 144 118 118 C 128 98 135 56 148 49 C 168 37 182 65 191 87","features":"蛇状长身连续起伏、头端钝圆、尾端渐尖"},
+  {"name":"锤头鲨","outline":"M 69 24 Q 91 20 120 31 Q 149 20 172 24 C 184 24 186 44 175 49 Q 156 55 136 48 C 137 62 142 68 151 72 Q 178 74 206 97 C 179 99 159 92 144 88 C 143 110 134 117 132 133 Q 145 135 153 153 Q 137 150 124 146 Q 111 152 88 159 Q 104 143 112 136 C 110 115 98 109 98 88 C 81 91 55 101 33 98 Q 60 74 89 72 C 100 67 104 58 106 48 Q 84 55 65 49 C 56 43 56 28 69 24 Z M 67 38 C 67 33 75 33 75 38 C 75 43 67 43 67 38 Z M 166 38 C 166 33 174 33 174 38 C 174 43 166 43 166 38 Z M 116 69 Q 124 76 129 96 Q 120 91 112 95 Q 115 84 116 69 Z","features":"横向展开的锤形头、两端各有一只眼、外展胸鳍"},
+  {"name":"海豚","outline":"M 17 91 Q 28 85 49 84 C 56 64 86 48 116 49 C 122 36 132 23 151 18 C 147 32 147 43 152 54 C 177 60 190 79 198 100 C 205 107 220 107 226 124 Q 214 122 204 125 Q 198 142 182 151 C 184 137 191 129 188 121 C 177 104 158 101 139 101 C 134 111 121 124 105 129 C 108 118 110 108 112 99 C 91 103 71 108 54 104 Q 32 103 20 99 Q 12 97 17 91 Z M 19 94 C 37 97 50 95 62 91 M 62 82 C 62 78 69 78 69 82 C 69 86 62 86 62 82 Z","features":"前伸长喙、拱形背上的镰状鳍、双叶尾鳍"},
+  {"name":"鲸鱼","outline":"M 24 89 C 19 71 37 54 62 49 C 86 43 112 43 137 49 C 139 42 146 32 157 30 C 155 39 156 47 162 54 C 178 60 187 67 198 69 C 207 62 215 54 228 51 C 227 63 221 73 213 78 C 221 83 227 91 227 101 C 214 98 205 94 197 87 C 176 85 165 87 148 96 C 129 107 109 119 83 122 C 55 125 28 113 24 89 Z M 99 103 C 108 115 106 133 97 141 C 91 144 85 132 82 119 M 28 93 C 42 99 55 98 67 94 M 51 77 C 53 73 59 73 61 77","features":"圆钝的头、向下伸出的胸鳍、分成两叶的尾鳍"},
+  {"name":"海星","outline":"M 116 20 C 122 13 128 18 130 28 L 140 61 C 143 70 147 71 156 72 L 198 73 C 208 73 211 80 202 86 L 169 109 C 163 113 162 117 166 125 L 178 147 C 183 156 177 161 168 155 L 132 133 C 123 126 119 128 111 133 L 76 155 C 67 160 61 155 65 147 L 77 120 C 81 112 79 108 72 103 L 40 83 C 33 78 35 71 45 71 L 85 70 C 94 70 98 66 101 58 Z M 120 75 C 121 79 122 89 122 94 M 124 96 L 141 89 M 123 99 L 133 113 M 119 99 L 107 112 M 118 96 L 100 90","features":"五条宽腕从中央放射展开，腕尖略圆"},
+  {"name":"蛇尾海星","outline":"M 112 74 C 98 65 89 52 94 38 C 99 24 91 17 77 19 C 85 11 102 14 106 26 C 110 39 102 53 118 67 C 123 65 128 66 132 68 C 142 54 146 40 157 32 C 167 25 181 29 185 39 C 173 33 164 35 159 45 C 154 56 152 67 142 77 C 144 81 144 85 143 89 C 155 97 173 87 188 88 C 203 88 214 99 212 111 C 205 100 195 97 185 99 C 169 104 153 111 137 101 C 134 105 131 107 127 108 C 121 122 135 135 132 148 C 130 158 119 162 108 158 C 120 155 125 148 119 137 C 114 127 110 117 114 108 C 109 107 105 103 102 99 C 85 97 75 112 59 113 C 48 114 35 106 32 96 C 43 104 54 105 64 99 C 77 91 88 85 100 88 C 101 82 105 77 112 74 Z M 111 86 C 113 78 128 75 134 84 C 141 95 125 103 115 97 C 111 94 109 90 111 86 Z","features":"小圆盘居中，五条细长的腕分别弯曲"},
+  {"name":"海胆","outline":"M 166.6 79.8 L 196.9 88.5 L 166.6 90.2 L 165.8 94.7 L 187.2 110.0 L 161.9 104.5 L 159.4 108.4 L 170.5 126.6 L 152.1 116.4 L 148.3 119.3 L 155.0 144.7 L 138.4 124.6 L 133.7 126.1 L 128.9 148.5 L 122.5 127.9 L 117.5 127.9 L 104.5 144.4 L 106.3 126.1 L 101.6 124.6 L 78.1 141.2 L 91.7 119.3 L 87.9 116.4 L 61.7 123.5 L 80.6 108.4 L 78.1 104.5 L 54.0 102.8 L 74.2 94.7 L 73.4 90.2 L 43.1 81.5 L 73.4 79.8 L 74.2 75.3 L 52.8 60.0 L 78.1 65.5 L 80.6 61.6 L 69.5 43.4 L 87.9 53.6 L 91.7 50.7 L 85.0 25.3 L 101.6 45.4 L 106.3 43.9 L 111.1 21.5 L 117.5 42.1 L 122.5 42.1 L 135.5 25.6 L 133.7 43.9 L 138.4 45.4 L 161.9 28.8 L 148.3 50.7 L 152.1 53.6 L 178.3 46.5 L 159.4 61.6 L 161.9 65.5 L 186.0 67.2 L 165.8 75.3 Z M 80 85 A 40 35 0 1 0 160 85 A 40 35 0 1 0 80 85 Z","features":"中央近圆，外缘有一圈长短交错的尖刺"},
+  {"name":"沙钱","outline":"M 118 25 C 152 21 176 44 180 76 C 188 107 165 139 132 144 C 100 150 70 138 62 110 C 52 80 61 48 85 35 C 96 29 106 26 118 25 Z M 120 77 C 108 65 111 47 119 39 C 130 52 133 65 120 77 Z M 128 81 C 135 64 154 61 162 65 C 160 79 144 90 128 81 Z M 126 91 C 144 90 153 105 151 121 C 136 116 125 107 126 91 Z M 115 93 C 117 108 106 119 92 123 C 89 109 99 95 115 93 Z M 111 83 C 96 91 80 82 77 68 C 91 63 108 68 111 83 Z","features":"扁圆轮廓，中央五瓣像花朵"},
+  {"name":"海参","outline":"M 29 95 C 20 82 30 71 47 66 Q 48 54 56 57 Q 61 58 63 62 C 70 60 77 56 84 53 Q 85 44 92 46 Q 98 46 101 49 L 115 44 Q 119 36 126 39 Q 131 39 134 44 L 151 43 Q 156 35 163 39 Q 167 40 170 45 L 185 48 Q 192 42 197 47 Q 201 50 202 55 C 218 61 222 76 215 91 Q 213 97 204 101 Q 201 109 192 107 L 178 113 Q 175 123 167 117 L 149 120 Q 144 130 136 122 L 118 123 Q 112 132 103 125 L 83 125 Q 76 133 68 124 C 49 123 35 112 29 95 Z M 67 99 Q 72 93 78 97 M 94 91 Q 100 86 107 89 M 126 77 Q 131 70 139 74 M 160 71 Q 167 64 174 70 M 190 82 Q 196 76 201 80","features":"横卧的粗长身形，背缘起伏，腹缘有短小突起"},
+  {"name":"海百合","outline":"M 112 105 C 99 94 82 95 70 100 C 63 104 55 105 48 102 C 60 95 66 89 77 88 C 89 86 94 91 103 94 C 84 81 59 83 45 75 C 39 72 32 64 31 56 C 43 64 53 66 64 66 C 77 67 90 72 101 84 C 88 63 79 49 59 44 C 54 41 50 35 48 29 C 66 32 79 38 88 51 C 100 65 107 80 112 87 C 112 73 103 67 100 52 C 98 45 98 34 104 23 C 109 34 109 45 112 52 C 118 62 123 72 120 86 C 126 69 126 47 141 36 C 147 31 155 27 163 28 C 157 35 149 41 145 50 C 139 63 140 76 131 90 C 145 75 160 67 177 66 C 190 65 201 61 209 53 C 207 65 197 75 186 78 C 167 81 155 86 142 97 C 153 93 163 91 174 95 C 184 99 186 104 194 108 C 179 108 168 100 156 101 C 143 101 139 106 129 110 C 130 126 132 138 142 150 L 134 154 C 122 144 117 127 118 110 Z M 112 115 C 113 125 114 137 119 147","features":"细柄托住中央，向两侧舒展的长腕像羽枝"},
+  {"name":"海葵","outline":"M 72 145 C 60 142 57 137 66 132 C 76 126 79 108 77 94 C 61 91 49 84 36 76 C 28 71 31 64 39 66 C 49 67 58 75 69 76 C 57 64 44 55 39 42 C 35 33 44 28 50 36 C 58 48 68 57 81 64 C 74 49 66 36 66 24 C 66 17 75 16 79 24 C 84 37 89 49 100 59 C 98 43 96 30 101 19 C 104 12 113 15 115 24 C 116 37 115 48 119 58 C 125 45 127 32 129 21 C 131 12 141 13 143 22 C 145 35 139 51 137 60 C 150 50 155 36 161 27 C 166 19 174 23 174 31 C 174 43 164 55 157 66 C 168 63 181 53 189 44 C 196 37 204 41 202 49 C 196 62 182 70 172 76 C 183 75 194 69 205 68 C 215 65 219 73 209 80 C 194 89 179 94 164 96 C 160 110 163 125 174 133 C 183 141 174 147 159 149 C 137 153 94 152 72 145 Z M 80 91 C 99 100 142 102 162 94","features":"短粗的柱体和宽底，顶部围着一圈细长触手"},
+  {"name":"鹿角珊瑚","outline":"M 72 153 C 76 142 91 139 98 133 C 102 121 97 109 91 101 C 81 95 67 98 53 91 C 41 85 32 74 30 65 C 29 58 37 55 42 62 C 49 75 56 79 69 80 C 62 72 61 61 63 53 C 65 44 73 47 74 55 C 75 69 82 75 94 83 C 92 67 96 58 99 47 C 100 38 97 29 102 22 C 108 16 115 21 115 29 C 118 52 106 60 111 77 C 121 69 129 61 133 51 C 137 41 137 29 144 23 C 151 18 156 23 153 30 C 147 44 151 54 144 65 C 137 77 125 83 118 98 C 130 100 140 95 147 90 C 157 82 158 73 161 65 C 164 57 173 58 174 66 C 175 75 170 84 166 89 C 181 84 190 77 195 65 C 199 57 208 61 207 69 C 204 83 193 94 181 100 C 163 110 139 110 126 120 C 123 127 124 133 127 137 C 136 143 149 143 157 152 C 132 157 96 158 72 153 Z","features":"低处收成粗根，多条粗枝向上反复分叉"},
+  {"name":"扇形珊瑚","outline":"M 115 147 C 103 118 83 102 63 92 C 38 80 30 66 32 55 C 32 47 39 42 48 47 C 46 36 55 30 64 34 C 64 22 78 18 88 27 C 94 16 107 15 116 24 C 124 13 142 15 147 27 C 156 21 169 25 169 37 C 181 32 191 39 190 49 C 202 45 213 55 207 67 C 203 81 188 86 175 94 C 156 105 139 121 126 148 Z M 119 144 C 112 110 104 63 88 27 M 121 145 C 124 110 126 59 116 24 M 124 143 C 137 108 148 61 147 27 M 125 141 C 146 103 158 75 169 37 M 118 141 C 102 100 77 58 64 34 M 114 136 C 97 115 68 70 48 47 M 132 132 C 146 106 180 70 190 49 M 52 76 C 81 51 157 46 192 75 M 72 95 C 100 77 144 72 171 95 M 95 114 C 109 106 134 106 149 113","features":"整体摊成一把扇，放射枝条由横枝连成网"},
+  {"name":"海带","outline":"M 112 151 C 116 137 112 122 105 110 C 84 111 69 102 60 92 C 50 83 45 71 32 63 C 26 59 32 53 40 55 C 59 59 68 69 83 76 C 92 80 99 85 105 96 C 100 76 89 62 75 48 C 64 37 64 27 53 19 C 64 16 80 22 91 33 C 102 45 108 56 112 73 C 116 58 120 47 126 35 C 131 27 131 17 141 15 C 141 25 148 30 147 44 C 148 62 133 75 126 95 C 138 78 151 73 165 65 C 181 56 190 44 204 45 C 200 56 199 69 188 81 C 175 97 152 104 130 113 C 125 123 124 135 126 150 Z M 119 137 C 116 114 94 91 62 75 M 119 135 C 117 105 123 73 136 45 M 122 134 C 127 111 153 89 177 79","features":"基部聚拢，长带状叶片向两侧泛出波浪"},
+  {"name":"海草","outline":"M 111 151 C 109 121 96 94 79 75 C 60 55 45 50 29 48 C 49 40 70 49 88 67 C 103 82 110 96 115 111 C 112 89 107 70 98 55 C 91 42 84 31 73 22 C 91 25 108 45 115 64 C 120 80 123 90 124 112 C 129 96 131 76 130 59 C 129 46 126 31 128 17 C 136 32 141 49 141 65 C 143 87 138 105 135 120 C 142 99 155 78 170 63 C 184 48 196 44 212 46 C 193 55 184 66 174 80 C 159 100 149 120 144 150 Z M 117 145 C 114 130 107 115 100 106 M 127 146 C 127 127 130 116 134 107","features":"细窄长叶从同一处抽出，叶尖向各方弯垂"},
+  {"name":"扇贝","outline":"M 103 144 L 96 135 C 77 128 58 111 47 91 C 39 76 42 70 50 67 C 43 56 52 47 62 49 C 63 37 74 32 83 36 C 86 24 98 22 108 28 C 116 16 127 16 136 28 C 146 22 158 24 163 36 C 173 32 184 40 184 49 C 196 48 202 58 194 67 C 202 70 205 78 195 94 C 182 114 164 127 145 135 L 140 145 L 129 142 Q 121 151 112 142 Z M 118 136 C 98 96 71 70 62 49 M 119 135 C 107 88 89 57 83 36 M 120 134 C 118 94 114 60 108 28 M 123 134 C 128 100 135 61 136 28 M 124 135 C 141 96 153 60 163 36 M 127 135 C 152 99 176 73 184 49","features":"扇面有一排圆齿，凸肋向下收进窄铰部"},
+  {"name":"海螺","outline":"M 122 16 C 125 30 137 32 140 44 C 141 48 143 51 148 53 C 156 57 160 64 160 71 C 169 76 175 88 175 99 C 180 115 166 128 147 136 C 136 140 128 146 120 156 C 117 144 115 138 105 133 C 85 124 73 111 75 95 C 76 83 83 75 92 70 C 91 63 98 56 105 54 C 108 53 109 49 109 46 C 109 37 120 32 122 16 Z M 110 47 C 116 50 129 49 140 45 M 102 58 C 115 65 138 63 151 56 M 91 72 C 110 80 141 78 160 70 M 78 88 C 91 95 109 99 128 96 M 132 112 C 129 97 139 86 152 86 C 164 85 168 99 161 111 C 153 123 136 130 127 139 C 130 127 133 121 132 112 Z","features":"尖锥逐层盘高，下方有长卵形壳口"},
+  {"name":"砗磲","outline":"M 36 104 C 28 95 24 82 30 70 C 31 60 39 59 45 66 C 50 72 53 77 60 73 C 65 69 61 49 70 45 C 80 41 84 59 92 59 C 99 60 100 39 111 35 C 122 31 125 52 133 53 C 142 56 149 36 157 39 C 167 41 163 60 172 64 C 181 67 187 54 195 58 C 202 62 199 74 204 78 C 210 83 216 75 217 86 C 222 104 206 117 190 126 C 163 140 121 145 83 135 C 62 130 48 118 36 104 Z M 38 92 C 46 89 47 101 58 99 C 68 97 68 79 76 80 C 85 80 84 96 97 94 C 109 92 106 72 119 70 C 131 67 130 89 144 88 C 155 86 153 71 165 74 C 173 77 171 92 183 93 C 193 94 195 84 207 91 M 65 103 C 72 117 82 125 95 132 M 102 100 C 107 114 115 128 127 135 M 145 94 C 151 108 152 119 157 130 M 181 100 C 183 109 179 118 174 125","features":"宽厚的贝壳，壳口有深波浪，粗肋从开口伸向壳底"},
+  {"name":"鹦鹉螺","outline":"M 61 103 C 49 82 58 51 81 35 C 103 19 144 18 167 34 C 198 52 200 86 187 113 C 174 142 136 152 107 144 C 91 139 82 135 71 129 C 65 135 52 139 44 137 C 49 130 56 127 58 122 C 47 126 36 129 28 124 C 37 120 45 117 51 112 C 42 113 31 112 25 106 C 38 106 51 105 61 103 Z M 72 122 C 85 111 89 97 85 82 C 81 68 92 53 106 47 C 128 38 156 47 163 64 C 172 85 159 110 137 115 C 117 120 98 106 100 88 C 101 72 117 64 130 69 C 140 72 145 85 139 94 C 133 102 122 102 117 96 C 111 89 118 81 125 84 M 80 110 C 77 115 75 121 71 129","features":"外壳卷成一圈大螺旋，壳口伸出几条短触腕"},
+  {"name":"鲍鱼","outline":"M34 112 C24 85 39 57 67 42 C104 23 159 28 191 48 C213 62 222 86 210 107 C199 128 163 143 119 146 C77 149 43 137 34 112 Z M49 109 C62 66 110 46 151 48 C177 49 194 58 201 71 M49 116 C78 138 144 137 174 122 M86 55 C97 74 117 80 141 79 C127 88 106 88 94 80 C82 73 79 63 86 55 Z M172 61 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M184 69 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M193 79 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M197 91 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0","features":"耳形扁壳，壳缘有一列小孔"},
+  {"name":"海兔","outline":"M26 125 C37 121 50 112 62 99 C77 82 92 76 112 79 C131 81 143 85 156 79 C163 75 164 64 163 58 C162 47 161 36 165 25 C168 17 172 17 176 24 C181 34 181 44 178 56 C188 48 192 38 196 27 C199 20 205 22 206 30 C207 45 201 57 194 66 C205 71 211 77 216 85 L227 86 L217 93 L228 98 C219 106 210 104 201 101 C191 111 180 121 157 126 C116 137 56 137 26 125 Z M57 122 C78 108 89 93 115 88 C133 85 141 98 157 90 C150 107 124 112 112 117 C100 123 84 126 72 126 M198 81 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0","features":"头顶竖立一对长耳状触角，背部有卷起的外套膜"},
+  {"name":"海蛞蝓","outline":"M20 112 C36 111 50 97 63 93 C68 80 61 68 69 63 C78 59 84 76 84 84 C89 72 87 56 97 55 C107 53 107 71 107 84 C118 68 109 47 120 43 C132 40 135 66 130 79 C139 68 143 51 152 54 C160 57 156 69 151 83 C160 80 169 78 176 79 C175 68 174 55 179 48 C187 39 194 60 190 77 C196 66 200 54 207 56 C214 60 208 72 203 82 C210 87 220 87 224 94 C227 104 210 114 194 116 C175 126 155 121 141 126 C122 132 104 123 91 126 C66 129 37 129 20 112 Z M74 103 C100 99 109 93 129 97 C153 102 171 91 182 95","features":"背上一排指状突起，腹足细长"},
+  {"name":"藤壶","outline":"M28 139 Q27 128 37 123 L60 119 L82 60 L96 47 L112 51 L125 43 L141 49 L154 46 L168 56 L187 118 L207 124 Q217 130 213 139 Q123 155 28 139 Z M60 119 Q121 136 187 118 M82 60 Q107 71 123 69 Q150 70 168 56 M91 57 Q121 36 158 56 Q127 71 91 57 Z M112 51 L116 61 M141 49 L132 63 M98 66 L81 123 M115 70 L108 129 M131 70 L140 129 M149 65 L165 124","features":"锥形硬壳的顶端有裂口，侧面有纵向棱纹"},
+  {"name":"螃蟹","outline":"M64 77 C53 70 52 59 40 53 C23 51 15 38 18 25 C23 34 30 37 37 36 C34 28 37 22 42 17 C53 28 61 40 54 52 L69 67 M176 77 C187 70 188 59 200 53 C217 51 225 38 222 25 C217 34 210 37 203 36 C206 28 203 22 198 17 C187 28 179 40 186 52 L171 67 M66 79 C74 58 92 52 120 53 C148 52 166 58 174 79 C185 103 166 125 144 130 C131 134 106 134 94 130 C74 124 55 104 66 79 Z M69 88 L43 86 L26 103 M68 99 L40 104 L22 126 M74 111 L50 119 L42 143 M86 123 L69 134 L65 150 M171 88 L197 86 L214 103 M172 99 L200 104 L218 126 M166 111 L190 119 L198 143 M154 123 L171 134 L175 150 M93 56 L90 46 Q87 38 96 39 Q103 40 100 47 L99 53 M147 56 L150 46 Q153 38 144 39 Q137 40 140 47 L141 53","features":"宽圆蟹壳，两侧各有一只大小相近的螯"},
+  {"name":"招潮蟹","outline":"M91 89 C73 81 61 63 58 49 C43 39 35 24 37 11 C51 19 66 26 78 31 C88 35 93 48 88 59 C107 54 113 37 108 25 C125 35 127 53 115 67 C107 75 100 79 103 87 M90 98 C95 84 114 79 141 82 C161 84 175 93 174 108 C174 124 158 135 133 135 C108 135 87 123 90 98 Z M101 86 L96 71 Q95 65 101 64 Q108 65 106 72 L109 84 M145 82 L147 66 Q146 60 153 61 Q160 62 157 68 L153 84 M170 94 L185 81 Q184 68 196 63 L198 72 L207 62 Q213 76 199 84 L176 105 M90 107 L68 98 L53 109 M94 116 L70 116 L51 135 M105 126 L82 134 L72 151 M170 110 L194 99 L218 109 M165 121 L197 119 L215 135 M154 129 L180 135 L189 151","features":"细长眼柄，一侧有明显更大的螯"},
+  {"name":"龙虾","outline":"M89 66 C90 50 102 41 119 40 C136 39 149 49 150 66 L146 97 C146 108 141 122 135 132 C145 135 154 141 160 153 C149 156 140 151 135 146 C132 154 126 158 119 160 C113 158 107 154 104 146 C97 152 87 156 78 152 C84 141 94 136 104 133 C97 121 94 108 92 97 Z M94 89 Q119 97 146 89 M97 102 Q119 109 143 102 M101 116 Q119 120 139 116 M104 131 Q119 136 135 131 M107 49 Q89 20 52 13 M131 49 Q154 20 192 13 M91 68 L72 62 L61 47 C44 52 24 44 24 30 C34 36 41 37 47 32 C40 28 40 22 42 19 C53 21 64 29 65 38 L78 51 L92 56 M149 68 L168 62 L179 47 C196 52 216 44 216 30 C206 36 199 37 193 32 C200 28 200 22 198 19 C187 21 176 29 175 38 L162 51 L148 56 M93 77 L75 77 L63 90 M94 85 L75 91 L67 106 M96 96 L79 106 L76 119 M147 77 L165 77 L177 90 M146 85 L165 91 L173 106 M144 96 L161 106 L164 119","features":"前端双大螯，腹部有横节，尾端展开成扇"},
+  {"name":"海虾","outline":"M48 75 L67 66 L82 68 C100 48 132 43 159 54 C185 64 195 89 187 109 C181 125 163 133 147 134 L141 149 Q132 149 127 137 Q121 145 113 142 L118 131 L104 131 Q111 120 128 118 C150 122 168 110 167 94 C166 79 148 74 132 75 C115 74 103 82 95 94 C85 104 61 95 60 85 L39 80 Z M77 68 C55 47 35 43 19 44 M82 70 C60 38 30 26 14 30 M79 78 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M98 58 Q111 64 113 79 M117 50 Q130 59 132 75 M137 51 Q151 60 150 78 M157 54 Q171 66 166 87 M180 66 Q184 87 168 98 M190 91 Q186 104 166 109 M181 120 Q170 115 160 114 M89 97 L80 114 L64 118 M99 89 L95 112 L80 124 M106 83 L104 106 L96 121","features":"虾身弓曲，前方有长须，腹部下方伸出细足"},
+  {"name":"寄居蟹","outline":"M65 109 C43 96 40 72 50 52 C63 23 102 15 134 25 C159 32 177 53 175 76 C173 94 159 106 142 110 C115 117 84 116 65 109 Z M68 100 C55 87 55 67 71 51 C89 32 125 33 146 48 C164 61 161 82 145 91 C124 102 101 98 94 86 C84 72 98 54 115 55 C134 55 142 69 132 78 C125 85 113 81 114 73 M147 106 Q156 89 167 92 Q177 78 189 91 Q193 95 194 106 M162 94 L162 81 Q162 77 166 76 Q171 76 171 81 L171 89 M182 87 L185 75 Q189 70 193 74 Q197 79 189 85 M164 109 C173 106 179 122 189 111 C191 105 190 102 190 99 C201 100 204 106 202 112 C209 111 214 104 218 103 C223 116 214 132 200 134 Q179 134 171 126 L159 126 M149 111 L139 123 L141 145 M135 115 L125 130 L119 147 M160 119 L158 135 L170 149 M175 129 L181 146 L197 151","features":"圆形螺壳有螺旋线，壳口伸出螯与步足"},
+  {"name":"鲎","outline":"M48 85 C46 54 74 30 120 29 C166 30 194 54 192 85 Q190 103 176 110 L161 103 L152 117 L141 116 L130 126 L126 132 L120 161 L114 132 L110 126 L99 116 L88 117 L79 103 L64 110 Q50 103 48 85 Z M49 87 C82 102 157 102 191 87 M79 101 L88 92 M161 101 L152 92 M107 96 Q103 66 120 36 Q137 66 133 96 M119 104 L119 123 M78 73 Q85 59 98 58 Q96 72 78 73 Z M162 73 Q155 59 142 58 Q144 72 162 73 Z","features":"马蹄形背甲，后方有尖长剑尾"},
+  {"name":"皮皮虾","outline":"M51 56 Q42 43 27 39 M55 62 Q33 57 20 64 M63 62 Q73 57 85 64 C123 55 158 57 182 70 L193 72 L213 62 L206 77 L221 84 L206 89 L214 103 L195 97 L182 100 C153 109 111 109 83 97 Q71 99 62 91 L46 94 Q45 90 51 82 Q44 83 39 78 L52 70 Z M51 56 Q51 48 58 48 Q65 50 63 57 Q60 62 55 61 M57 68 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M85 64 Q94 80 83 97 M104 60 Q115 83 103 103 M125 59 Q137 84 125 106 M147 61 Q158 84 146 105 M166 65 Q176 84 165 103 M182 70 Q190 86 182 100 M74 95 L68 110 Q49 128 64 136 Q81 128 89 105 M95 103 L90 117 L82 122 M112 105 L109 119 L101 125 M130 106 L128 120 L119 125 M150 106 L146 119 L139 125 M168 103 L165 115 L156 121 M193 72 Q190 86 195 97","features":"长身多节，头下有折叠捕捉足，尾板带尖角"},
+  {"name":"海蜘蛛","outline":"M108 44 Q120 37 132 44 L138 64 L132 100 L127 114 L113 114 L108 101 L102 65 Z M116 42 L117 30 L123 30 L124 42 M103 53 L83 41 L67 27 L41 26 L24 39 M102 66 L70 59 L45 63 L25 81 L14 106 M106 80 L74 84 L47 101 L36 122 L31 144 M108 95 L87 108 L68 127 L64 150 M137 53 L157 41 L173 27 L199 26 L216 39 M138 66 L170 59 L195 63 L215 81 L226 106 M134 80 L166 84 L193 101 L204 122 L209 144 M132 95 L153 108 L172 127 L176 150 M106 65 L134 65 M107 81 L134 81 M110 97 L130 97","features":"细小躯干两侧伸出四对长而有折节的足"},
+  {"name":"鱿鱼","outline":"M76 79 C91 58 120 45 177 48 L217 83 L177 119 C127 119 96 106 76 91 Z M217 83 Q196 52 166 25 Q144 43 141 49 M217 83 Q196 114 166 140 Q144 121 141 115 M76 73 C66 68 54 67 48 73 C45 78 44 88 49 95 C56 101 68 99 79 95 M49 74 C35 68 26 62 19 51 C15 47 12 51 15 56 C21 67 34 77 47 79 M46 79 C29 75 19 75 12 82 C9 85 13 90 17 87 C25 82 37 84 46 85 M45 88 C35 90 31 95 22 101 C17 104 20 109 25 106 C34 104 42 98 49 94 M47 72 C31 58 32 41 20 27 C14 20 10 19 11 27 C12 33 21 38 26 50 C31 62 34 68 47 77 M50 96 C43 108 33 114 25 123 C19 129 20 136 25 130 C39 121 50 110 55 99 M57 81 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0","features":"流线形长身，尾端有尖鳍，头前有伸长的触腕"},
+  {"name":"乌贼","outline":"M70 63 C99 37 153 33 192 54 C225 72 227 101 197 120 C163 141 110 133 73 112 Q61 104 60 87 Q60 73 70 63 Z M78 67 C107 50 154 46 184 62 C205 73 207 97 184 110 C154 127 107 117 78 107 M66 65 C58 59 48 65 44 71 C38 78 38 92 44 100 Q54 111 68 108 M46 71 Q28 54 24 63 Q19 70 41 78 M41 78 Q25 72 17 78 Q13 83 21 84 Q31 83 40 86 M40 87 Q23 86 19 95 Q17 101 25 99 Q35 94 43 95 M44 98 Q25 100 27 109 Q30 119 50 104 M54 79 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0","features":"椭圆躯干绕着窄鳍，头前簇着短腕"},
+  {"name":"比目鱼","outline":"M34 92 C39 77 48 66 60 54 C80 35 103 28 129 34 C155 39 175 54 185 71 L207 56 Q215 54 216 63 L212 82 L218 101 Q218 110 208 108 L185 98 C163 128 116 142 82 132 C57 125 45 109 34 100 L27 100 Q23 95 34 92 Z M60 54 Q86 48 114 48 Q148 50 177 73 M54 115 Q113 138 176 98 M53 81 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M70 68 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M80 91 Q99 85 110 89 Q100 99 84 101 M35 94 L47 96","features":"扁椭圆鱼身，同一侧头部画出两只眼睛"},
+  {"name":"鱼群","outline":"M13 68 Q39 42 74 57 L92 48 L87 65 L94 82 L74 75 Q40 93 13 68 Z M30 65 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M77 36 Q101 17 132 29 L148 21 L145 35 L151 49 L132 43 Q101 56 77 36 Z M162 62 Q185 43 210 55 L226 47 L223 61 L230 75 L211 70 Q185 82 162 62 Z M81 110 Q112 78 154 95 L178 83 L172 107 L180 130 L155 120 Q112 140 81 110 Z M103 106 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0 M26 132 Q44 116 68 126 L82 119 L79 132 L84 145 L69 140 Q44 150 26 132 Z M156 147 Q178 129 204 140 L220 131 L216 145 L222 158 L205 153 Q178 166 156 147 Z","features":"六条大小不一的鱼朝同一方向分散排列"},
+  {"name":"水母与海星","outline":"M20 68 C22 40 41 24 65 23 C91 22 111 39 115 68 C108 75 101 76 93 71 C85 79 78 79 68 72 C60 79 52 78 43 71 C34 76 26 74 20 68Z M41 72 C23 92 61 105 42 127 M63 76 C47 99 81 114 61 147 M82 77 C73 94 96 103 83 124 M103 73 C93 92 118 101 107 111 M173 74 Q177 64 181 75 L188 99 L214 93 Q226 90 220 100 L202 120 L216 143 Q220 153 208 149 L183 137 L163 157 Q154 162 155 151 L160 125 L136 111 Q127 104 138 102 L165 101Z","features":"左上是带四条触须的伞形水母，右下是五角海星。"}
+]
+  </script>
+  <script>
+    "use strict";
+
+    const questions = JSON.parse(document.getElementById("question-bank").textContent);
+    const outline = document.getElementById("question-outline");
+    const boardWidth = 330;
+    const boardHeight = 283;
+    const radius = 74;
+    const startPose = {yaw: -33, pitch: -4};
+    const revealPose = {yaw: 12, pitch: 7};
+    const radians = Math.PI / 180;
+    const rig = {
+      lamp: {x: .57, y: -.88, z: 1.08},
+      eye: {x: 0, y: 0, z: 1.35},
+      boardWidth: boardWidth / 1000,
+      boardHeight: boardHeight / 1000
+    };
+    const lightStyles = [
+      {color: "137, 211, 228", rx: 3.9, ry: 2.65, opacity: .13},
+      {color: "155, 227, 241", rx: 2.4, ry: 1.55, opacity: .49},
+      {color: "244, 255, 255", rx: 1.4, ry: .94, opacity: .95}
+    ];
+
+    function unitVector({x, y, z}) {
+      const length = Math.hypot(x, y, z);
+      return {x: x / length, y: y / length, z: z / length};
+    }
+
+    const lightDirection = unitVector(rig.lamp);
+    const eyeDirection = unitVector(rig.eye);
+    const halfVector = unitVector({
+      x: lightDirection.x + eyeDirection.x,
+      y: lightDirection.y + eyeDirection.y,
+      z: lightDirection.z + eyeDirection.z
+    });
+
+    function preparePattern(question) {
+      outline.setAttribute("d", question.outline);
+      const bounds = outline.getBBox();
+      const scale = Math.min(218 / bounds.width, 139 / bounds.height);
+      const originX = bounds.x + bounds.width / 2;
+      const originY = bounds.y + bounds.height / 2;
+      const length = outline.getTotalLength();
+      const count = Math.ceil(length * scale / 3.05);
+      const scratches = [];
+      for (let sample = 0; sample < count; sample += 1) {
+        const point = outline.getPointAtLength((sample + .43) * length / count);
+        const variation = (Math.sin(sample * 84.357) + 1) / 2;
+        scratches.push({
+          x: 163 + (point.x - originX) * scale,
+          y: 137.5 + (point.y - originY) * scale + radius,
+          start: -2.53 + .36 * variation,
+          end: -.59 - .45 * ((Math.cos(sample * 31.125) + 1) / 2),
+          variation
+        });
+      }
+      return {originX, originY, scale, scratches};
+    }
+
+    function paintPlate(canvas, scratches, thumbnail = false) {
+      const surface = canvas.getContext("2d");
+      surface.setTransform(canvas.width / boardWidth, 0, 0, canvas.height / boardHeight, 0, 0);
+      const gradient = surface.createLinearGradient(0, 0, boardWidth, boardHeight);
+      gradient.addColorStop(0, "#2b3941");
+      gradient.addColorStop(.56, "#151f25");
+      gradient.addColorStop(1, "#0d161c");
+      surface.fillStyle = gradient;
+      surface.fillRect(0, 0, boardWidth, boardHeight);
+      surface.lineCap = "round";
+      const weight = thumbnail ? .88 : .45;
+      const opacity = thumbnail ? .14 : .06;
+      for (const scratch of scratches) {
+        surface.beginPath();
+        surface.arc(scratch.x, scratch.y, radius, scratch.start, scratch.end);
+        surface.lineWidth = weight + .31 * scratch.variation;
+        surface.strokeStyle = "rgba(172, 193, 201, " + (opacity + .21 * scratch.variation) + ")";
+        surface.stroke();
+      }
+    }
+
+    function paintTarget(canvas, question, pattern) {
+      const surface = canvas.getContext("2d");
+      const {scale, originX, originY} = pattern;
+      surface.translate(canvas.width / 2, canvas.height / 2);
+      surface.scale(scale, scale);
+      surface.translate(-originX, -originY);
+      surface.strokeStyle = "#1c4237";
+      surface.lineWidth = 3.4 / scale;
+      surface.lineCap = "round";
+      surface.lineJoin = "round";
+      surface.stroke(new Path2D(question.outline));
+    }
+
+    function reflectionAngle({yaw, pitch}) {
+      // Resolve the light/view half-vector in the board plane using its center as the reference.
+      const x = pitch * radians;
+      const y = yaw * radians;
+      const localY = Math.cos(x) * halfVector.y + Math.sin(x) * halfVector.z;
+      const intermediateZ = Math.cos(x) * halfVector.z - Math.sin(x) * halfVector.y;
+      const localX = Math.cos(y) * halfVector.x - Math.sin(y) * intermediateZ;
+      return Math.atan2(localY, localX);
+    }
+
+    function paintReflection(canvas, background, scratches, pose) {
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(background, 0, 0);
+      ctx.save();
+      ctx.scale(canvas.width / boardWidth, canvas.height / boardHeight);
+      const angle = reflectionAngle(pose);
+      const glints = [];
+      for (const scratch of scratches) {
+        const direction = angle + (scratch.variation - .5) * .028;
+        const margin = Math.min(direction - scratch.start, scratch.end - direction);
+        if (margin <= 0) continue;
+        glints.push({
+          x: scratch.x + radius * Math.cos(direction),
+          y: scratch.y + radius * Math.sin(direction),
+          strength: Math.min(1, margin / .085) * (.72 + .28 * scratch.variation)
+        });
+      }
+      for (const style of lightStyles) {
+        for (const glint of glints) {
+          ctx.beginPath();
+          ctx.ellipse(glint.x, glint.y, style.rx, style.ry, angle + Math.PI / 2, 0, 2 * Math.PI);
+          ctx.fillStyle = "rgba(" + style.color + ", " + style.opacity * glint.strength + ")";
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+      return glints.length;
+    }
+
+    function clampPose({yaw, pitch}) {
+      return {yaw: Math.max(-46, Math.min(46, yaw)), pitch: Math.max(-34, Math.min(34, pitch))};
+    }
+
+    function rotateBoard(element, {yaw, pitch}, scale = 1) {
+      element.style.transform = "rotateX(" + pitch * scale + "deg) rotateY(" + yaw * scale + "deg)";
+    }
+
+    function connectRotation(surface, getPose, setPose, sensitivity, onDoubleTap) {
+      let gesture;
+      let suppressClick = false;
+      let lastTap = 0;
+      surface.addEventListener("pointerdown", event => {
+        if (event.button !== 0 || gesture) return;
+        suppressClick = false;
+        gesture = {id: event.pointerId, x: event.clientX, y: event.clientY, pose: getPose(), moved: false};
+        surface.setPointerCapture(event.pointerId);
+      });
+      surface.addEventListener("pointermove", event => {
+        if (!gesture || gesture.id !== event.pointerId) return;
+        const dx = event.clientX - gesture.x;
+        const dy = event.clientY - gesture.y;
+        if (!gesture.moved && Math.hypot(dx, dy) < 4) return;
+        gesture.moved = true;
+        suppressClick = true;
+        surface.dataset.dragging = "";
+        setPose(clampPose({yaw: gesture.pose.yaw + dx * sensitivity, pitch: gesture.pose.pitch - dy * sensitivity}));
+      });
+
+      function finishRotation(event) {
+        if (!gesture || gesture.id !== event.pointerId) return;
+        const tap = !gesture.moved && event.type === "pointerup" && event.pointerType === "touch";
+        gesture = undefined;
+        delete surface.dataset.dragging;
+        if (!tap || !onDoubleTap) {
+          lastTap = 0;
+          return;
+        }
+        const now = performance.now();
+        if (lastTap && now - lastTap < 450) {
+          lastTap = 0;
+          suppressClick = true;
+          onDoubleTap();
+        } else {
+          lastTap = now;
+        }
+      }
+
+      for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) {
+        surface.addEventListener(name, finishRotation);
+      }
+      surface.addEventListener("click", event => {
+        if (!suppressClick || !event.detail) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }, true);
+      surface.addEventListener("keydown", event => {
+        const change = {
+          ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, 2], ArrowDown: [0, -2]
+        }[event.key];
+        if (!change) return;
+        event.preventDefault();
+        const {yaw, pitch} = getPose();
+        setPose(clampPose({yaw: yaw + change[0], pitch: pitch + change[1]}));
+      });
+    }
+
+    function makeTile(number, kind, name) {
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.className = "overview-tile";
+      tile.dataset.question = number;
+      tile.dataset.kind = kind;
+      tile.setAttribute("aria-pressed", "false");
+      tile.setAttribute("aria-label", name);
+      if (kind === "target") tile.title = name;
+
+      const numberLabel = document.createElement("span");
+      numberLabel.textContent = number;
+      numberLabel.className = "tile-number";
+      const canvas = document.createElement("canvas");
+      canvas.width = kind === "scratch" ? boardWidth : 260;
+      canvas.height = kind === "scratch" ? boardHeight : 170;
+      canvas.setAttribute("aria-hidden", "true");
+      tile.append(canvas, numberLabel);
+      return {tile, canvas};
+    }
+
+    function paintOpticalScene(canvas, { pose, view, rig }) {
+      const context = canvas.getContext('2d');
+      if (!context || !canvas.width || !canvas.height) return;
+
+      const pixelScale = Math.min(canvas.width / 840, canvas.height / 550);
+      const width = canvas.width / pixelScale;
+      const height = canvas.height / pixelScale;
+      const metersToPixels = Math.min(width / 2.65, height / 2.08);
+      const radians = Math.PI / 180;
+      const azimuth = view.azimuth * radians;
+      const elevation = view.elevation * radians;
+      const sinAzimuth = Math.sin(azimuth);
+      const cosAzimuth = Math.cos(azimuth);
+      const sinElevation = Math.sin(elevation);
+      const cosElevation = Math.cos(elevation);
+      const target = { x: 0.18, y: -0.18, z: 0.47 };
+      const amber = '#ffc477';
+      const turquoise = '#75e5dc';
+      const ice = '#d4e6f6';
+
+      // Positive azimuth orbits toward world −X; positive elevation rises toward world −Y.
+      function project({ x, y, z }) {
+        x -= target.x;
+        y -= target.y;
+        z -= target.z;
+        const right = x * cosAzimuth + z * sinAzimuth;
+        const depth = -x * sinAzimuth + z * cosAzimuth;
+        return {
+          x: width / 2 + right * metersToPixels,
+          y: height / 2 + (y * cosElevation + depth * sinElevation) * metersToPixels,
+        };
+      }
+
+      const yaw = pose.yaw * radians;
+      const pitch = pose.pitch * radians;
+      const sinYaw = Math.sin(yaw);
+      const cosYaw = Math.cos(yaw);
+      const sinPitch = Math.sin(pitch);
+      const cosPitch = Math.cos(pitch);
+
+      // A board vertex starts at z = 0. Rotate about Y, then about X.
+      function onBoard(x, y) {
+        const afterYawZ = -x * sinYaw;
+        return project({
+          x: x * cosYaw,
+          y: y * cosPitch - afterYawZ * sinPitch,
+          z: y * sinPitch + afterYawZ * cosPitch,
+        });
+      }
+
+      function path(points, closed = false) {
+        context.beginPath();
+        context.moveTo(points[0].x, points[0].y);
+        for (const point of points.slice(1)) context.lineTo(point.x, point.y);
+        if (closed) context.closePath();
+      }
+
+      function line(points, color, thickness = 1) {
+        path(points);
+        context.strokeStyle = color;
+        context.lineWidth = thickness;
+        context.stroke();
+      }
+
+      function dot(point, radius, color) {
+        context.beginPath();
+        context.arc(point.x, point.y, radius, 0, 2 * Math.PI);
+        context.fillStyle = color;
+        context.fill();
+      }
+
+      function rayArrow(from, to, color) {
+        const dx = to.x - from.x;
+        const dy = to.y - from.y;
+        const length = Math.hypot(dx, dy);
+        if (length < 42) return;
+        const sx = dx / length;
+        const sy = dy / length;
+        const tip = { x: from.x + dx * 0.58, y: from.y + dy * 0.58 };
+        path([
+          tip,
+          { x: tip.x - sx * 14 - sy * 6, y: tip.y - sy * 14 + sx * 6 },
+          { x: tip.x - sx * 14 + sy * 6, y: tip.y - sy * 14 - sx * 6 },
+        ], true);
+        context.fillStyle = color;
+        context.fill();
+      }
+
+      function label(point, content, color, { left = false, below = false } = {}) {
+        context.font = '600 23px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
+        context.textBaseline = 'middle';
+        const labelWidth = Math.ceil(context.measureText(content).width) + 21;
+        const labelHeight = 35;
+        const candidates = [[left, below], [!left, below], [left, !below], [!left, !below]];
+        const placements = candidates.map(([useLeft, useBelow]) => ({
+          x: Math.max(10, Math.min(width - labelWidth - 10, point.x + (useLeft ? -labelWidth - 18 : 18))),
+          y: Math.max(10, Math.min(height - labelHeight - 10, point.y + (useBelow ? 16 : -labelHeight - 13))),
+          width: labelWidth,
+          height: labelHeight,
+        }));
+        const placement = placements.find(candidate => {
+          const coversMarker = markers.some(marker => (
+            marker.x > candidate.x - 11 && marker.x < candidate.x + candidate.width + 11
+            && marker.y > candidate.y - 11 && marker.y < candidate.y + candidate.height + 11
+          ));
+          return !coversMarker && !placedLabels.some(other => (
+            candidate.x < other.x + other.width + 5 && candidate.x + candidate.width + 5 > other.x
+            && candidate.y < other.y + other.height + 5 && candidate.y + candidate.height + 5 > other.y
+          ));
+        }) ?? placements[0];
+        placedLabels.push(placement);
+        const { x, y } = placement;
+        context.fillStyle = '#101e2c';
+        context.fillRect(x, y, labelWidth, labelHeight);
+        context.strokeStyle = 'rgba(161, 196, 227, 0.22)';
+        context.lineWidth = 1;
+        context.strokeRect(x + 0.5, y + 0.5, labelWidth - 1, labelHeight - 1);
+        context.fillStyle = color;
+        context.fillText(content, x + 10, y + labelHeight / 2 + 1);
+      }
+
+      const center = onBoard(0, 0);
+      const lamp = project(rig.lamp);
+      const eye = project(rig.eye);
+      const markers = [lamp, eye, center];
+      const placedLabels = [];
+      const halfWidth = rig.boardWidth / 2;
+      const halfHeight = rig.boardHeight / 2;
+      const corners = [
+        onBoard(-halfWidth, -halfHeight), onBoard(halfWidth, -halfHeight),
+        onBoard(halfWidth, halfHeight), onBoard(-halfWidth, halfHeight),
+      ];
+
+      context.save();
+      context.setTransform(pixelScale, 0, 0, pixelScale, 0, 0);
+      context.lineCap = 'round';
+      context.lineJoin = 'round';
+
+      const background = context.createRadialGradient(
+        width * 0.45, height * 0.44, 15, width * 0.45, height * 0.44, width * 0.69,
+      );
+      background.addColorStop(0, '#15283a');
+      background.addColorStop(1, '#0b1420');
+      context.fillStyle = background;
+      context.fillRect(0, 0, width, height);
+
+      const gridColor = 'rgba(128, 170, 205, 0.12)';
+      const floor = 0.36;
+      for (const x of [-0.6, -0.3, 0, 0.3, 0.6, 0.9]) {
+        line([project({ x, y: floor, z: -0.3 }), project({ x, y: floor, z: 1.5 })], gridColor);
+      }
+      for (const z of [-0.3, 0, 0.3, 0.6, 0.9, 1.2, 1.5]) {
+        line([project({ x: -0.6, y: floor, z }), project({ x: 0.9, y: floor, z })], gridColor);
+      }
+
+      line([lamp, center], 'rgba(255, 187, 102, 0.79)', 2.1);
+      rayArrow(lamp, center, amber);
+
+      // The dashed teal segment marks the viewing line between V and O.
+      context.setLineDash([7, 6]);
+      line([eye, center], 'rgba(117, 229, 220, 0.82)', 2);
+      line([center, project({ x: 0, y: floor, z: 0 })], 'rgba(128, 170, 205, 0.27)');
+      context.setLineDash([]);
+
+      path(corners, true);
+      context.fillStyle = '#24394c';
+      context.fill();
+      context.strokeStyle = '#9bb9d4';
+      context.lineWidth = 2;
+      context.stroke();
+
+      for (const relativeX of [-0.66, -0.33, 0, 0.33, 0.66]) {
+        const x = halfWidth * relativeX;
+        line([onBoard(x, -halfHeight), onBoard(x, halfHeight)], 'rgba(151, 184, 211, 0.30)');
+      }
+      for (const relativeY of [-0.5, 0, 0.5]) {
+        const y = halfHeight * relativeY;
+        line([onBoard(-halfWidth, y), onBoard(halfWidth, y)], 'rgba(151, 184, 211, 0.30)');
+      }
+
+      dot(lamp, 15, 'rgba(255, 196, 119, 0.18)');
+      dot(lamp, 7, amber);
+      dot(eye, 15, 'rgba(117, 229, 220, 0.14)');
+      context.beginPath();
+      context.arc(eye.x, eye.y, 8, 0, 2 * Math.PI);
+      context.strokeStyle = turquoise;
+      context.lineWidth = 2;
+      context.stroke();
+      dot(eye, 3.5, turquoise);
+      dot(center, 6, ice);
+      dot(center, 2.5, '#203347');
+
+      label(lamp, '灯光 L', amber, { left: lamp.x > width * 0.81, below: lamp.y < height * 0.16 });
+      label(center, '板心 O', ice, { left: true, below: true });
+      label(eye, '观察者 V', turquoise, { left: eye.x > width * 0.76, below: eye.y < height * 0.24 });
+      context.restore();
+    }
+
+    function startOverview() {
+      const overview = document.getElementById("overview");
+      const scratchGrid = document.getElementById("scratch-gallery");
+      const targetGrid = document.getElementById("target-gallery");
+      const dialog = document.getElementById("inspection");
+      const detailStage = document.getElementById("enlarged-stage");
+      const detailBoard = document.getElementById("enlarged-board");
+      const detailPlate = document.getElementById("enlarged-plate");
+      const detailBase = document.createElement("canvas");
+      detailBase.width = detailPlate.width;
+      detailBase.height = detailPlate.height;
+      const opticsToggle = document.getElementById("toggle-optical-scene");
+      const opticsPanel = document.getElementById("optical-panel");
+      const scene = document.getElementById("optical-scene");
+      const azimuth = document.getElementById("scene-azimuth");
+      const elevation = document.getElementById("scene-elevation");
+      const azimuthValue = document.getElementById("scene-azimuth-value");
+      const elevationValue = document.getElementById("scene-elevation-value");
+      const pairs = new Map();
+      const scratchTiles = document.createDocumentFragment();
+      const targetTiles = document.createDocumentFragment();
+      let selectedNumber;
+      let inspected;
+
+      for (const [index, question] of questions.entries()) {
+        const number = String(index + 1).padStart(2, "0");
+        const scratch = makeTile(number, "scratch", "划痕图 " + number);
+        const target = makeTile(number, "target", "目标图 " + number + " " + question.name);
+        const pattern = preparePattern(question);
+        paintPlate(scratch.canvas, pattern.scratches, true);
+        paintTarget(target.canvas, question, pattern);
+        scratchTiles.append(scratch.tile);
+        targetTiles.append(target.tile);
+        pairs.set(number, [scratch.tile, target.tile]);
+
+        const entry = {...scratch, number, scratches: pattern.scratches, pose: startPose};
+        const enlarge = () => openBoard(entry);
+        scratch.tile.setAttribute("aria-haspopup", "dialog");
+        connectRotation(scratch.tile, () => entry.pose, pose => updateBoard(entry, pose), .9, enlarge);
+        scratch.tile.addEventListener("dblclick", enlarge);
+        scratch.tile.addEventListener("keydown", event => {
+          if (event.key !== "Enter") return;
+          event.preventDefault();
+          enlarge();
+        });
+      }
+      scratchGrid.append(scratchTiles);
+      targetGrid.append(targetTiles);
+
+      function selectPair(number) {
+        for (const tile of pairs.get(selectedNumber) || []) tile.setAttribute("aria-pressed", "false");
+        selectedNumber = number;
+        for (const tile of pairs.get(selectedNumber) || []) tile.setAttribute("aria-pressed", "true");
+      }
+
+      function updateScene() {
+        if (opticsPanel.hidden || !inspected) return;
+        const view = {azimuth: Number(azimuth.value), elevation: Number(elevation.value)};
+        azimuthValue.value = view.azimuth + "°";
+        elevationValue.value = view.elevation + "°";
+        paintOpticalScene(scene, {pose: inspected.pose, view, rig});
+      }
+
+      function updateDetail() {
+        rotateBoard(detailBoard, inspected.pose);
+        paintReflection(detailPlate, detailBase, inspected.scratches, inspected.pose);
+        updateScene();
+      }
+
+      function updateBoard(entry, pose) {
+        if (!entry.base) {
+          entry.base = document.createElement("canvas");
+          entry.base.width = entry.canvas.width;
+          entry.base.height = entry.canvas.height;
+          entry.base.getContext("2d").drawImage(entry.canvas, 0, 0);
+        }
+        entry.pose = pose;
+        rotateBoard(entry.canvas, pose, .42);
+        paintReflection(entry.canvas, entry.base, entry.scratches, pose);
+        if (dialog.open && entry === inspected) updateDetail();
+      }
+
+      function openBoard(entry) {
+        if (dialog.open) return;
+        inspected = entry;
+        selectPair(entry.number);
+        document.getElementById("inspection-title").textContent = "划痕板 " + entry.number;
+        paintPlate(detailBase, entry.scratches);
+        dialog.showModal();
+        updateDetail();
+      }
+
+      overview.addEventListener("click", event => {
+        const tile = event.target.closest(".overview-tile");
+        if (!tile) return;
+        const number = tile.dataset.question;
+        selectPair(number === selectedNumber ? undefined : number);
+      });
+      overview.addEventListener("keydown", event => {
+        if (event.key === "Escape") selectPair(undefined);
+      });
+
+      connectRotation(detailStage, () => inspected.pose, pose => updateBoard(inspected, pose), .51);
+      document.getElementById("inspection-close").addEventListener("click", () => dialog.close());
+      document.getElementById("inspection-reveal").addEventListener("click", () => updateBoard(inspected, revealPose));
+      document.getElementById("inspection-reset").addEventListener("click", () => updateBoard(inspected, startPose));
+      opticsToggle.addEventListener("click", () => {
+        const show = opticsPanel.hidden;
+        opticsPanel.hidden = !show;
+        dialog.classList.toggle("with-optics", show);
+        opticsToggle.setAttribute("aria-expanded", String(show));
+        updateScene();
+      });
+      azimuth.addEventListener("input", updateScene);
+      elevation.addEventListener("input", updateScene);
+
+      const coordinates = document.getElementById("optics-coordinates");
+      for (const [label, pos] of [["灯光 L", rig.lamp], ["观察者 V", rig.eye]]) {
+        const coordinate = document.createElement("span");
+        const values = [pos.x, -pos.y, pos.z].map(value => value.toFixed(2));
+        coordinate.textContent = label + "（" + values.join(", ") + "）米";
+        coordinates.append(coordinate);
+      }
+      const basis = document.createElement("span");
+      basis.textContent = "以板心为原点，向右、向上、朝观察者为正。光线按板心近似。";
+      coordinates.append(basis);
+    }
+
+    function startSimulation() {
+      const stage = document.getElementById("stage");
+      const board = document.getElementById("board");
+      const plate = document.getElementById("plate");
+      const status = document.getElementById("view-status");
+      const yawInput = document.getElementById("yaw");
+      const pitchInput = document.getElementById("pitch");
+      const yawValue = document.getElementById("yaw-value");
+      const pitchValue = document.getElementById("pitch-value");
+      const selector = document.getElementById("question-select");
+      const previous = document.getElementById("question-prev");
+      const next = document.getElementById("question-next");
+      const answer = document.getElementById("answer");
+      let scratches = [];
+      const base = document.createElement("canvas");
+      base.width = plate.width;
+      base.height = plate.height;
+      let questionIndex = 0;
+      let pose = startPose;
+
+      function loadQuestion(index) {
+        questionIndex = index;
+        selector.value = index;
+        previous.disabled = index === 0;
+        next.disabled = index === questions.length - 1;
+        answer.hidden = true;
+
+        scratches = preparePattern(questions[index]).scratches;
+        paintPlate(base, scratches);
+        setPose(startPose.yaw, startPose.pitch);
+      }
+
+      function drawReflection() {
+        const visible = paintReflection(plate, base, scratches, pose);
+        const clear = visible > scratches.length * .88;
+        const message = clear ? "图案清晰" : visible > 7 ? "部分划痕亮起" : "仅见圆弧";
+        if (status.textContent !== message) {
+          status.textContent = message;
+          status.dataset.visible = String(clear);
+        }
+      }
+
+      function setPose(yaw, pitch) {
+        pose = {
+          yaw: Math.max(Number(yawInput.min), Math.min(Number(yawInput.max), yaw)),
+          pitch: Math.max(Number(pitchInput.min), Math.min(Number(pitchInput.max), pitch))
+        };
+        yawInput.value = Math.round(pose.yaw);
+        pitchInput.value = Math.round(pose.pitch);
+        yawValue.value = yawInput.value + "°";
+        pitchValue.value = pitchInput.value + "°";
+        board.style.transform = "rotateX(" + pose.pitch + "deg) rotateY(" + pose.yaw + "deg)";
+        drawReflection();
+      }
+
+      connectRotation(stage, () => pose, nextPose => setPose(nextPose.yaw, nextPose.pitch), .51);
+
+      stage.addEventListener("click", event => {
+        if (event.detail === 0) setPose(revealPose.yaw, revealPose.pitch);
+      });
+      yawInput.addEventListener("input", () => setPose(Number(yawInput.value), pose.pitch));
+      pitchInput.addEventListener("input", () => setPose(pose.yaw, Number(pitchInput.value)));
+      document.getElementById("reveal").addEventListener("click", () => {
+        const question = questions[questionIndex];
+        setPose(revealPose.yaw, revealPose.pitch);
+        document.getElementById("answer-name").textContent = question.name;
+        document.getElementById("answer-features").textContent = question.features;
+        answer.hidden = false;
+      });
+      document.getElementById("reset").addEventListener("click", () => {
+        answer.hidden = true;
+        setPose(startPose.yaw, startPose.pitch);
+      });
+
+      for (const [index] of questions.entries()) {
+        const number = String(index + 1).padStart(2, "0");
+        selector.add(new Option(number + " / " + questions.length, String(index)));
+      }
+      selector.addEventListener("change", () => loadQuestion(Number(selector.value)));
+      previous.addEventListener("click", () => loadQuestion(questionIndex - 1));
+      next.addEventListener("click", () => loadQuestion(questionIndex + 1));
+      loadQuestion(0);
+    }
+
+    if (new URLSearchParams(window.location.search).get("view") === "single") {
+      document.getElementById("overview").hidden = true;
+      document.getElementById("single-simulator").hidden = false;
+      startSimulation();
+    } else {
+      startOverview();
+    }
+  </script>
+</body>
+</html>
